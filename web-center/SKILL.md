@@ -8,13 +8,14 @@ description: >-
   只要使用者提到網路中心、web solutions、MA WebCenters、Duda、Editor 2.0、oasis-admin、mawebcenters、webcenter.tech，
   或說「幫我做網站」「從零做一個形象網站」「用這個後台做網站」「改範本」「客戶的形象網站」
   「把這段錄音做成網站」「幫客戶網站做 AI 搜尋優化」，即使沒講平台名稱，也請使用這個 skill。
+  客戶網站上線後說「上線了」「客戶發布了」「AI 搜不搜得到」「ChatGPT 會不會推薦這家店」，或問網站「關鍵字要用什麼」「哪個詞比較多人搜」，也用這個 skill。
   被問「有沒有做過○○業」「做出來長怎樣」「給我看案例」這類網路中心的問題，也用這個 skill 的實際上線案例庫回答。
   （客戶開發、邀約、報價請改用 webcenter-invite-coach。）
 ---
 
 # 網路中心建站 skill
 
-> 版本：v2026.12.23（發版時由 release.sh 自動更新；問夥伴用哪一版就看這行）
+> 版本：v2026.12.23-2（發版時由 release.sh 自動更新；問夥伴用哪一版就看這行）
 
 平台是「網路中心」，底層是 **Duda** 引擎，介面叫 **web solutions by MA WebCenters**。
 
@@ -45,7 +46,11 @@ description: >-
 
 流程總覽（細節在 `auto-build.md`）：
 
-`環境檢查 → 讀素材與查證（建需求清單）→ 文案稿 → 開站（Get Started 不扣款）→ 選範本 → Theme、Logo、選單 → 由上往下逐段換內容 → AI 搜尋優化 → 交件前自我審查（修到全過）→ 交出驗收報告與預覽連結`
+`環境檢查 → 讀素材與查證（建需求清單）→ 查搜尋趨勢 → 文案稿 → 開站（Get Started 不扣款）→ 選範本 → Theme、Logo、選單 → 由上往下逐段換內容 → AI 搜尋優化 → 交件前自我審查（修到全過）→ 交出驗收報告與預覽連結 →（客戶上線後）AI 讀取檢查`
+
+**兩個外部工具，到那一步自己跑，不用等使用者開口**（都免費、不用帳號；裝不起來或查不到就跳過，不要卡住建站）：
+- 寫文案稿前：用 google-trends-for-agent 查大家怎麼搜，決定標題用詞、FAQ 和文章題目 → `references/keyword-trends.md`
+- 客戶 Publish 之後：用 Marmalade 的免費 audit 檢查 AI 爬蟲讀不讀得到，修得到的修掉 → `references/ai-visibility-check.md`
 
 **交件前一定要跑自我審查（`references/self-review.md`），使用者不用再反覆檢查。**
 能自己修的直接修好、修完重跑，直到全部通過；最後只交一份驗收報告，裡面只列需要使用者或客戶決定的事。
@@ -96,6 +101,8 @@ description: >-
 | `references/build-playbook.md` | 12 步建站流程（截圖協作模式的主線）與產業別模板 |
 | `references/platform-gotchas.md` | 平台踩坑大全（依區域分類） |
 | `references/intake-questionnaire.md` | 接案前的需求問卷 |
+| `references/keyword-trends.md` | 寫文案稿前查搜尋趨勢：標題用詞、FAQ 與文章題目（google-trends-for-agent） |
+| `references/ai-visibility-check.md` | 客戶上線後檢查 AI 讀不讀得到網站，並修掉問題（Marmalade audit） |
 | `references/showcase-cases.md` | 實際上線案例庫：建站前找同業參考、回答「有沒有做過○○業」、給客戶看案例 |
 | `scripts/transcribe.py` | 轉逐字稿、轉繁體、檢查幻覺段落 |
 | `scripts/faq_jsonld.py` | 問答稿轉成 FAQPage 結構化資料 |

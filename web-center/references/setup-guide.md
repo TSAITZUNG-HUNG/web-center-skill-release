@@ -8,7 +8,7 @@
 |---|---|---|
 | Claude in Chrome 的瀏覽器工具（navigate、computer、find、read_page、javascript…） | 操作夥伴自己的 Chrome，夥伴登入過的網站可直接接手 | **全自動模式（首選）** |
 | 桌面版 App 內建瀏覽器工具（Browser pane 的 navigate、computer…） | 在 App 裡開分頁操作，夥伴要在那個分頁裡登入 | 全自動模式（次選） |
-| 可以執行指令的工具（Bash／終端機） | 裝轉寫套件、轉逐字稿、產 Logo 圖、打包檔案；裝 Playwright 跑交件前自動檢查（`pip install playwright && python3 -m playwright install chromium`，看不見的瀏覽器） | 轉逐字稿、自我審查 |
+| 可以執行指令的工具（Bash／終端機） | 裝轉寫套件、轉逐字稿、產 Logo 圖、打包檔案；裝 Playwright 跑交件前自動檢查（`pip install playwright && python3 -m playwright install chromium`，看不見的瀏覽器） ；用 npx 查搜尋趨勢（要 Node.js 20+，見 `keyword-trends.md`）；上線後跑 Marmalade 檢查（要 Python 3.12+，見 `ai-visibility-check.md`） | 轉逐字稿、查趨勢、自我審查、上線後檢查 |
 | 以上都沒有（例如 claude.ai 網頁聊天） | 只能看截圖、給步驟 | **截圖協作模式** |
 
 **沒有瀏覽器工具時，第一句話就要講清楚**，不要默默改用截圖模式：
