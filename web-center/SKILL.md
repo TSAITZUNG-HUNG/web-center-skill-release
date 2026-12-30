@@ -15,7 +15,7 @@ description: >-
 
 # 網路中心建站 skill
 
-> 版本：v2026.12.23-2（發版時由 release.sh 自動更新；問夥伴用哪一版就看這行）
+> 版本：v2026.12.30（發版時由 release.sh 自動更新；問夥伴用哪一版就看這行）
 
 平台是「網路中心」，底層是 **Duda** 引擎，介面叫 **web solutions by MA WebCenters**。
 

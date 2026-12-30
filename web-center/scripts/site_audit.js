@@ -7,7 +7,7 @@
  *
  * 會檢查：照片裁切／變形／解析度／替代文字、標題結構、SEO 標題與描述字數、
  *        結構化資料（LocalBusiness、FAQPage 與畫面文字是否一致）、連結與電話、
- *        範本殘字、簡體字、水平捲動、文字超出框、手機點擊範圍、電話號碼是否一致。
+ *        範本殘字、簡體字、水平捲動、文字超出框、手機點擊範圍、電話號碼是否一致、字色太淡。
  * 只讀不改，不會送出任何東西。
  */
 (async () => {
@@ -253,6 +253,55 @@
       const r = a.getBoundingClientRect();
       if (r.width < 24 && r.height < 24 && !a.closest('nav')) add('warn', '點擊範圍太小', `「${(a.innerText || a.getAttribute('aria-label') || '圖示').trim().slice(0, 15)}」只有 ${Math.round(r.width)}x${Math.round(r.height)}px（${where(a)}）`);
     }
+  }
+
+  // 9. 字色太淡：文字和底色的對比（WCAG：一般字 4.5、大字 3）。壓在照片、影片、漸層上的字算不準，略過，改看截圖
+  const rgba = c => {
+    const m = /^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/.exec(c || '');
+    return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+  };
+  const over = (f, b) => [0, 1, 2].map(i => f[i] * f[3] + b[i] * (1 - f[3])).concat(1);
+  const lum = c => { const [r, g, b] = c.slice(0, 3).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const hex = c => '#' + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const media = [...images.map(i => i.el), ...D.querySelectorAll('video,iframe')];
+  const overlap = (b, r) => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+  const solidBehind = (el, r) => {   // 回傳純色底；底下是照片、影片、漸層就回傳 null
+    const layers = [];
+    let base = [255, 255, 255, 1], floating = false;
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.backgroundImage !== 'none') return null;
+      if (media.some(m => m !== el && (floating || e.contains(m)) && overlap(m.getBoundingClientRect(), r))) return null;
+      const c = rgba(cs.backgroundColor);
+      if (!c) return null;
+      if (c[3] >= 1) { base = c; break; }
+      if (c[3] > 0) layers.push(c);
+      if (/fixed|absolute|sticky/.test(cs.position)) floating = true;   // 透明頁首浮在照片上：照片不在它裡面，要看全頁
+    }
+    return layers.reverse().reduce((b, c) => over(c, b), base);
+  };
+  await new Promise(r => setTimeout(r, 800));   // 捲回頂端後，頁首可能還在變色
+  const faint = {};
+  for (const el of D.querySelectorAll('body *')) {
+    const text = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/[\s\u200b\ufeff]+/g, ' ').trim();
+    if (!text || /^(SCRIPT|STYLE|NOSCRIPT|OPTION)$/.test(el.tagName) || !visible(el) || inWidget(el)) continue;
+    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el), color = rgba(cs.color);
+    if (!color || r.right <= 0 || r.left >= vw) continue;
+    const back = solidBehind(el, r);
+    if (!back) continue;
+    for (let e = el; e; e = e.parentElement) color[3] *= parseFloat(getComputedStyle(e).opacity);   // 半透明會讓字更淡
+    const front = over(color, back), a = lum(front), b = lum(back);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const size = parseFloat(cs.fontSize), big = size >= 24 || (size >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
+    if (ratio >= (big ? 3 : 4.5)) continue;
+    const g = faint[`${hex(front)} 放在 ${hex(back)}`] ||= { ratio, texts: new Set() };
+    g.texts.add(`${text.slice(0, 16)}@y${Math.round(r.top + W.scrollY)}`);
+  }
+  for (const [pair, g] of Object.entries(faint)) {
+    const list = [...g.texts];
+    add(g.ratio < 2.2 ? 'error' : 'warn', '字色太淡', `文字 ${pair} 底色，對比只有 ${g.ratio.toFixed(1)}（一般字要 4.5、大字要 3）：`
+      + `${list.slice(0, 4).join('、')}${list.length > 4 ? ` 等 ${list.length} 處` : ''}——把字改深，或換成有色底配深字`);
   }
 
   // 去重、排序（錯誤在前）
