@@ -15,7 +15,7 @@ description: >-
 
 # 網路中心建站 skill
 
-> 版本：v2026.12.30（發版時由 release.sh 自動更新；問夥伴用哪一版就看這行）
+> 版本：v2026.12.30-2（發版時由 release.sh 自動更新；問夥伴用哪一版就看這行）
 
 平台是「網路中心」，底層是 **Duda** 引擎，介面叫 **web solutions by MA WebCenters**。
 
@@ -102,6 +102,7 @@ description: >-
 | `references/platform-gotchas.md` | 平台踩坑大全（依區域分類） |
 | `references/intake-questionnaire.md` | 接案前的需求問卷 |
 | `references/keyword-trends.md` | 寫文案稿前查搜尋趨勢：標題用詞、FAQ 與文章題目（google-trends-for-agent） |
+| `references/copy-style.md` | 寫文案稿前與交件前：空話改成具體事實、台灣用語、哪些字不能改 |
 | `references/ai-visibility-check.md` | 客戶上線後檢查 AI 讀不讀得到網站，並修掉問題（Marmalade audit） |
 | `references/showcase-cases.md` | 實際上線案例庫：建站前找同業參考、回答「有沒有做過○○業」、給客戶看案例 |
 | `scripts/transcribe.py` | 轉逐字稿、轉繁體、檢查幻覺段落 |

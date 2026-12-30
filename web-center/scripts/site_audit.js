@@ -7,7 +7,7 @@
  *
  * 會檢查：照片裁切／變形／解析度／替代文字、標題結構、SEO 標題與描述字數、
  *        結構化資料（LocalBusiness、FAQPage 與畫面文字是否一致）、連結與電話、
- *        範本殘字、簡體字、水平捲動、文字超出框、手機點擊範圍、電話號碼是否一致、字色太淡。
+ *        範本殘字、簡體字、大陸用語、空話、水平捲動、文字超出框、手機點擊範圍、電話號碼是否一致、字色太淡。
  * 只讀不改，不會送出任何東西。
  */
 (async () => {
@@ -179,7 +179,7 @@
     if (visible(svg) && !svg.closest('a[href^="tel:"]')) add('error', '電話圖示', `電話圖示點了沒反應，沒有連到電話（${where(svg)}）`);
   }
 
-  // 7. 文字：範本殘字、簡體字、電話是否一致
+  // 7. 文字：範本殘字、簡體字、大陸用語、空話、電話是否一致
   const residue = ['555-555', 'Lorem', 'Question would', 'Title or Question', 'Your post title', 'Business Name',
     'LEARN MORE', 'Add a title', 'ADD A TITLE', 'Add a link', 'mymail@', 'This is the text area', 'Describe the item',
     'Have any more questions', 'Click to edit', 'Your Title', 'Subtitle here', 'Paragraph text'];
@@ -230,6 +230,16 @@
   const simplified = '这们为个会时来说国对发学经过还进动后问门关实现点题应东业场书车买卖网页价钱级总结让认识设计运联系电话号码务区师课练体验习惯见视觉听读写开头鸟龙马鱼园华丽爱';
   const hits = [...new Set([...bodyText].filter(c => simplified.includes(c)))];
   if (hits.length) add('warn', '簡體字', `頁面上有簡體字：${hits.join('')}`);
+  // 大陸用語：只放台灣網站幾乎不會正當出現的詞；前後排除字是為了避開「電視頻道」「服務器材」「現在線上」這類斷詞誤判
+  const count = re => { const n = {}; for (const [w] of bodyText.matchAll(re)) n[w] = (n[w] || 0) + 1; return n; };
+  const cnWords = Object.keys(count(/(?<!電)視頻(?!道|率)|軟件|硬件|網絡|(?<!相)信息(?!息)|屏幕|鼠標|鏈接|二維碼|賬[號戶]|攝像頭|充電寶|服務器(?!材|具)|人工智能|智能手機|移動支付|在線(?:預約|預訂|客服|諮詢|咨詢|支付|報名|購買)/g));
+  if (cnWords.length) add('warn', '大陸用語', `頁面上有：${cnWords.join('、')}——改成台灣用語（copy-style.md）；店名或客戶原話不用改`);
+  // 空話：「賦能」與「不只是…更是…」出現就提醒；其他詞單獨用一次很正常，同一個詞（○○感合併算）滿 3 次才提醒
+  const empty = [...Object.keys(count(/(?<![天稟])賦能|不[只僅]僅?是[^。！？\n]{1,30}更是/g)),
+    ...Object.entries(count(/打造|深耕|極致|一站式|全方位|致力於|(?<![使費應運活])用心(?!得)/g)).filter(([, n]) => n >= 3).map(([w, n]) => `${w}×${n}`)];
+  const feels = count(/(?:儀式|高級|氛圍|鬆弛|幸福|療癒|溫度)感/g);
+  if (Object.values(feels).reduce((a, b) => a + b, 0) >= 3) empty.push(...Object.entries(feels).map(([w, n]) => `${w}×${n}`));
+  if (empty.length) add('warn', '空話', `頁面上有：${empty.join('、')}——換成這家店才有的具體事實（copy-style.md）；店名或客戶原話不用改`);
   const phones = [...new Set((bodyText.match(/0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{3,4}|09\d{2}[-\s]?\d{3}[-\s]?\d{3}/g) || [])
     .map(p => p.replace(/\D/g, '')))];
   const telLinks = [...new Set(links.map(a => a.getAttribute('href')).filter(h => /^tel:/.test(h)).map(h => h.replace(/\D/g, '')))];
